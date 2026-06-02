@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-env-doctor"
+version = "0.1.0"
+description = "Local-first preflight checks for AI coding-agent environments."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [{name = "Kuro", email = "thecatnamedkuro@gmail.com"}]
+keywords = ["ai-agents", "developer-tools", "cli", "environment", "preflight"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/thecatnamedkuro/agent-env-doctor"
+Repository = "https://github.com/thecatnamedkuro/agent-env-doctor"
+Issues = "https://github.com/thecatnamedkuro/agent-env-doctor/issues"
+
+[project.scripts]
+agent-env-doctor = "agent_env_doctor.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
