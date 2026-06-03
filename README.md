@@ -27,6 +27,7 @@ python -m pip install -e '.[test]'
 ```bash
 agent-env-doctor .
 agent-env-doctor . --format json
+agent-env-doctor . --format sarif > agent-env-doctor.sarif
 agent-env-doctor . --fail-on medium
 ```
 
@@ -50,6 +51,7 @@ Score: 82/100
 - Flags private/local absolute paths in agent-facing docs such as `README.md`, `AGENTS.md`, and `CLAUDE.md`.
 - Flags missing agent runbook docs when no `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, or `.github/copilot-instructions.md` exists.
 - Flags referenced commands that are not available on the current machine.
+- Emits Markdown, JSON, or SARIF so findings can be read locally or uploaded to GitHub code scanning.
 
 ## CI
 
@@ -74,6 +76,7 @@ jobs:
 python -m pip install -e '.[test]' build
 pytest
 agent-env-doctor . --format json
+agent-env-doctor . --format sarif > /tmp/agent-env-doctor.sarif
 python -m build --sdist --wheel
 ```
 

@@ -137,15 +137,69 @@ def render_markdown(report: dict) -> str:
     return "\n".join(out)
 
 
+def sarif_level(severity: str) -> str:
+    return {"high": "error", "medium": "warning", "low": "note", "info": "none"}.get(severity, "warning")
+
+
+def render_sarif(report: dict) -> dict:
+    """Return a minimal SARIF 2.1.0 report for GitHub code scanning."""
+    rules = {}
+    results = []
+    for finding in report["findings"]:
+        rule_id = f"agent-env-doctor/{finding['check']}"
+        if rule_id not in rules:
+            rules[rule_id] = {
+                "id": rule_id,
+                "name": finding["check"],
+                "shortDescription": {"text": finding["check"].replace("-", " ")},
+                "help": {"text": "Improve repository setup and documentation so coding agents can run reliably."},
+                "defaultConfiguration": {"level": sarif_level(finding["severity"])},
+            }
+        result = {
+            "ruleId": rule_id,
+            "level": sarif_level(finding["severity"]),
+            "message": {"text": finding["message"]},
+        }
+        if finding.get("path"):
+            result["locations"] = [
+                {
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": finding["path"]},
+                        "region": {"startLine": 1},
+                    }
+                }
+            ]
+        results.append(result)
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "agent-env-doctor",
+                        "informationUri": "https://github.com/thecatnamedkuro/agent-env-doctor",
+                        "rules": sorted(rules.values(), key=lambda r: r["id"]),
+                    }
+                },
+                "results": results,
+                "properties": {"score": report["score"]},
+            }
+        ],
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Preflight repositories for AI coding-agent environment readiness.")
     parser.add_argument("path", nargs="?", default=".", help="Repository path to inspect (default: current directory).")
-    parser.add_argument("--format", choices=["markdown", "json"], default="markdown", help="Output format.")
+    parser.add_argument("--format", choices=["markdown", "json", "sarif"], default="markdown", help="Output format.")
     parser.add_argument("--fail-on", choices=["low", "medium", "high"], help="Exit with code 1 if any finding at this severity or higher exists.")
     args = parser.parse_args(argv)
     report = diagnose(Path(args.path))
     if args.format == "json":
         print(json.dumps(report, indent=2, sort_keys=True))
+    elif args.format == "sarif":
+        print(json.dumps(render_sarif(report), indent=2, sort_keys=True))
     else:
         print(render_markdown(report))
     if args.fail_on:
