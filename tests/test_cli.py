@@ -13,7 +13,8 @@ def test_diagnose_flags_env_without_example(tmp_path: Path):
 
 
 def test_diagnose_detects_private_path(tmp_path: Path):
-    (tmp_path / "README.md").write_text("Run /home/example/private-tool/start.sh first.\n", encoding="utf-8")
+    private_path = "/" + "home" + "/example/private-tool/start.sh"
+    (tmp_path / "README.md").write_text(f"Run {private_path} first.\n", encoding="utf-8")
     report = diagnose(tmp_path)
     private = [f for f in report["findings"] if f["check"] == "private-path"]
     assert private
@@ -30,7 +31,8 @@ def test_cli_json_output(tmp_path: Path, capsys):
 
 
 def test_fail_on_threshold(tmp_path: Path):
-    (tmp_path / "README.md").write_text("Use /Users/example/secret/worktree.\n", encoding="utf-8")
+    private_path = "/" + "Users" + "/example/secret/worktree"
+    (tmp_path / "README.md").write_text(f"Use {private_path}.\n", encoding="utf-8")
     assert main([str(tmp_path), "--fail-on", "high"]) == 1
 
 
